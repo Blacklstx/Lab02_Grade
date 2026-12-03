@@ -37,16 +37,6 @@ class GradePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(Step 3): Change the title to 'Lab L2 · ' + your student ID.
-    // Replace the body with Padding(16) > Column:
-    //   Text('Average: ${avg.toStringAsFixed(1)} · ${gradeFor(avg)}')
-    //   SizedBox(height: 16)
-    //   one ResultCard(student: s) for each student in items
-    // (final avg = average(items); goes above `return`.)
-    // TODO(Step 5): Wrap the cards in Expanded > LayoutBuilder:
-    //   box.maxWidth > breakpoint → Row of Expanded(child: card),
-    //   otherwise Column of cards. Then delete the `skip:` in
-    //   test/grade_page_test.dart.
     final avg = average(items);
     return Scaffold(
       appBar: AppBar(title: const Text('Lab L2 · 67121913')),
@@ -57,7 +47,20 @@ class GradePage extends StatelessWidget {
           children: [
             Text('Average: ${avg.toStringAsFixed(1)} · ${gradeFor(avg)}'),
             const SizedBox(height: 16),
-            for (final s in items) ResultCard(student: s),
+            Expanded(
+              child: LayoutBuilder(builder: (context, box) {
+                final cards = [
+                  for (final s in items) ResultCard(student: s),
+                ];
+                if (box.maxWidth > breakpoint) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [for (final c in cards) Expanded(child: c)],
+                  );
+                }
+                return Column(children: cards);
+              }),
+            ),
           ],
         ),
       ),
@@ -82,6 +85,7 @@ class ResultCard extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(student.displayName),
